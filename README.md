@@ -9,8 +9,9 @@ The fonts keep their own licences (SIL OFL 1.1, see `src/Media/Fonts/OFL-*.txt`)
 
 ## Installing
 
-For the Forever client (interface 16001). Copy the `src` folder into the game's `Interface/AddOns` folder and name the
-copy `Swatch`.
+For the Forever client (interface 16001). Download `Swatch-<version>.zip` from the
+[latest release](https://github.com/csfh/swatch/releases/latest) and unzip it into the game's `Interface/AddOns` folder (the zip
+holds the `Swatch` folder). Or, from a checkout, copy `src` into `Interface/AddOns` and name the copy `Swatch`.
 
 ## Tests
 
