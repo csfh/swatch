@@ -3,9 +3,10 @@
 -- borders as a small frame, the gloss laid over a tinted fill, the glows added onto a dark panel, and each font as a
 -- line of its own text. Opened from the minimap button (Minimap.lua) or /swatch.
 --
--- Plain frames only (a backdrop, a template-less scroll frame, our own close button): there is no Blizzard UI source
--- here to check a template against. The window is built on first open, never at load, so a mistake in it cannot stop
--- Swatch registering its media (Swatch.lua loads first).
+-- Plain frames only (a backdrop, a template-less scroll frame, our own close button). The backdrop template and the
+-- font objects used here were checked against the Forever UI source (1.60.1: Blizzard_SharedXML/Backdrop.xml and
+-- Blizzard_Fonts_Shared/Shared/FontStyles.xml). The window is built on first open, never at load, so a mistake in it
+-- cannot stop Swatch registering its media (Swatch.lua loads first).
 
 local _, ns = ...
 
@@ -140,6 +141,8 @@ local function populate(child)
     if #sections == 0 then
         local none = child:CreateFontString(nil, "ARTWORK", "GameFontDisable")
         none:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -4)
+        none:SetWidth(CONTENT_WIDTH)
+        none:SetJustifyH("LEFT")
         none:SetText("Swatch has registered nothing yet. Restart the game so it learns its files.")
         return 40
     end

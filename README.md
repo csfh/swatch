@@ -1,6 +1,6 @@
 # Swatch
 
-Part of **Brassware**, our set of World of Warcraft addons (Almanac, Atelier, Brassware, Halo, Swatch, Tally, Toaster). With the Brassware addon installed, this addon's
+Part of **Brassware**, our set of World of Warcraft addons (Almanac, Atelier, Automaton, Brassware, Halo, Swatch, Tally, Tether, Toaster). With the Brassware addon installed, this addon's
 minimap button is shown in its flyout instead of on the minimap's rim.
 
 Registers our fonts, status bar, glow and border textures with LibSharedMedia-3.0.
@@ -16,7 +16,8 @@ holds the `Swatch` folder). Or, from a checkout, copy `src` into `Interface/AddO
 ## Tests
 
 Offline, from the repository root: `lua5.1 tools/test_<name>.lua`. `brassware/scripts/run_tests.sh` (the brassware repository,
-with the repositories side by side) runs the tests of every addon.
+with the repositories side by side) runs the tests of every addon. `luacheck src tools` lints the code, with the settings in
+`.luacheckrc`.
 
 ## Licence
 

@@ -14,13 +14,16 @@ local _, ns = ...
 local ICON = "Interface\\AddOns\\Swatch\\Media\\Swatch"
 local DEFAULT_ANGLE = 155 -- degrees, counter-clockwise from the right: upper left (Toaster 200, Atelier 245, Tally 290)
 local RIM = 5 -- how far outside the minimap's edge the button's centre sits
+local SQUARE_INSET = 10 -- how far the square minimap's diagonal is pulled in from the corner
 
 local ID = "Swatch" -- what Brassware calls this button
 local button
 local grouped -- true once Brassware holds the button instead (join, below)
+local loggedIn -- true from PLAYER_LOGIN on (the button is not built before it, see setMinimapButtonShown)
 
 local function db()
     SwatchDB = type(SwatchDB) == "table" and SwatchDB or {}
+    SwatchDB.schema = SwatchDB.schema or 1 -- (the layout of SwatchDB; bump it with a migration when it changes)
     SwatchDB.minimap = type(SwatchDB.minimap) == "table" and SwatchDB.minimap or {}
     return SwatchDB.minimap
 end
@@ -29,9 +32,10 @@ local function place()
     local angle = math.rad(tonumber(db().angle) or DEFAULT_ANGLE)
     local x, y = math.cos(angle), math.sin(angle)
     local half = Minimap:GetWidth() / 2 + RIM
+    -- (GetMinimapShape is not in the Forever UI source, so this branch is unverified there; the guard keeps it off)
     if GetMinimapShape and GetMinimapShape() == "SQUARE" then
         -- On a square minimap, run along the edge rather than round a circle inside it.
-        local diagonal = math.sqrt(2 * half * half) - 10
+        local diagonal = math.sqrt(2 * half * half) - SQUARE_INSET
         x = math.max(-half, math.min(x * diagonal, half))
         y = math.max(-half, math.min(y * diagonal, half))
     else
@@ -137,7 +141,7 @@ function ns.isMinimapButtonShown() return not db().hide end
 
 function ns.setMinimapButtonShown(on)
     db().hide = not on or nil
-    if on and not button and not grouped and Minimap then create() end
+    if on and not button and not grouped and Minimap and loggedIn then create() end
     setShown(on)
 end
 
@@ -156,6 +160,7 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(self)
     self:UnregisterAllEvents()
+    loggedIn = true
     createMinimapButton()
 end)
 
@@ -166,7 +171,13 @@ SlashCmdList.SWATCH = function(message)
         local show = not ns.isMinimapButtonShown()
         ns.setMinimapButtonShown(show)
         print("Swatch: the minimap button is " .. (show and "shown" or "hidden") .. ".")
-    else
+    elseif word == "help" then
+        print("Swatch: /swatch opens the gallery.")
+        print("Swatch: /swatch minimap shows or hides the minimap button.")
+        print("Swatch: /swatch help lists these commands.")
+    elseif word == "" then
         ns.toggleGallery()
+    else
+        print("Swatch: unknown command '" .. word .. "'. Type /swatch help for the list.")
     end
 end

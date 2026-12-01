@@ -6,6 +6,18 @@
 
 local W = {}
 
+-- LibSharedMedia's locale bits (src/Libs/LibSharedMedia-3.0), and bitwise and for them (Lua 5.1 has none)
+W.LOCALE_BIT_western = 128
+W.LOCALE_BIT_ruRU = 2
+function W.band(a, b)
+    local out, bit = 0, 1
+    while bit <= math.min(a, b) do
+        if a % (bit * 2) >= bit and b % (bit * 2) >= bit then out = out + bit end
+        bit = bit * 2
+    end
+    return out
+end
+
 -- Every object made since the last boot, in order: the test counts what the gallery drew by looking through it.
 W.created = {}
 
@@ -47,6 +59,7 @@ function W.count(object, name) return object.calls[name] and #object.calls[name]
 --   config.db          the saved variable SwatchDB as the game loads it (nil = a first run)
 --   config.knownFiles  false = the client knows none of Swatch's files, so Swatch.lua registers nothing
 --   config.cursor      { x, y } for GetCursorPosition
+--   config.localeMask  the client's locale bit, LibSharedMedia's LOCALE_MASK (default western; ruRU: W.LOCALE_BIT_ruRU)
 function W.boot(config, addon)
     config = config or {}
     W.created = {}
@@ -54,8 +67,15 @@ function W.boot(config, addon)
     local frames, printed, registered = {}, {}, {}
     local LSM = {
         MediaType = { FONT = "font", STATUSBAR = "statusbar", BACKGROUND = "background", BORDER = "border" },
-        LOCALE_BIT_western = 1, LOCALE_BIT_ruRU = 2,
-        Register = function(_, kind, name, path) registered[#registered + 1] = { kind, name, path } end,
+        LOCALE_BIT_western = W.LOCALE_BIT_western, LOCALE_BIT_ruRU = W.LOCALE_BIT_ruRU,
+        -- (true when registered, false when refused: a font whose locales share no bit with the client's, as the real one)
+        Register = function(_, kind, name, path, locales)
+            if kind == "font" and locales and W.band(locales, config.localeMask or W.LOCALE_BIT_western) == 0 then
+                return false
+            end
+            registered[#registered + 1] = { kind, name, path }
+            return true
+        end,
     }
     local env = {
         type = type, pairs = pairs, ipairs = ipairs, pcall = pcall, tostring = tostring, tonumber = tonumber,

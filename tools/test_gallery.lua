@@ -29,6 +29,10 @@ local ns = world.ns
 check(#ns.registered > 0, "Swatch.lua records what it registers in the namespace")
 check(#ns.registered == #world.lsm, "it records exactly what it registered with LibSharedMedia")
 
+-- a font LibSharedMedia refuses (Latin-only, on a ruRU client) is not listed as registered
+local ru = W.boot({ localeMask = W.LOCALE_BIT_ruRU }, addon)
+check(#ru.ns.registered == #ru.lsm and #ru.ns.registered < #ns.registered, "refused fonts are not recorded as registered")
+
 local sections = ns.sections(ns.registered)
 local keys = {}
 for _, s in ipairs(sections) do keys[#keys + 1] = s.key end
@@ -247,6 +251,19 @@ slash("MiniMap")
 check(button.shown == true and not world.env.SwatchDB.minimap.hide, "/swatch minimap again brings it back")
 check(world.printed[#world.printed]:find("shown"), "and says so")
 check(world.named("SwatchGallery").shown == false, "toggling the button leaves the gallery alone")
+
+local before = #world.printed
+slash("help")
+check(#world.printed == before + 3, "/swatch help prints one line per command")
+check(world.printed[before + 1]:find("^Swatch: /swatch opens the gallery"), "and the first line says what /swatch does")
+check(world.printed[before + 2]:find("minimap"), "and the second names minimap")
+check(world.printed[before + 3]:find("help"), "and the third names help")
+check(world.named("SwatchGallery").shown == false, "/swatch help does not open the gallery")
+slash("minimpa")
+check(world.printed[#world.printed] == "Swatch: unknown command 'minimpa'. Type /swatch help for the list.",
+    "an unknown word says so and points to help")
+check(world.named("SwatchGallery").shown == false, "an unknown word does not open the gallery")
+check(button.shown == true, "an unknown word does not touch the button")
 
 -- Saved: hidden stays hidden, the angle stays where it was left
 local saved = W.boot({ db = { minimap = { hide = true, angle = 33 } } }, addon)

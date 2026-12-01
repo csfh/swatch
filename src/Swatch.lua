@@ -54,8 +54,10 @@ for _, font in ipairs(FONTS) do
     local name, file, locales = unpack(font)
     local path = FONT_PATH .. file
     if not isKnownFile or isKnownFile(path) then
-        LSM:Register(LSM.MediaType.FONT, name, path, locales)
-        ns.registered[#ns.registered + 1] = { LSM.MediaType.FONT, name, path }
+        -- (LibSharedMedia refuses, with false, a font for another locale or a name already taken: not listed then)
+        if LSM:Register(LSM.MediaType.FONT, name, path, locales) then
+            ns.registered[#ns.registered + 1] = { LSM.MediaType.FONT, name, path }
+        end
     end
 end
 
@@ -107,7 +109,8 @@ for _, texture in ipairs(TEXTURES) do
     local mediaType, name, file = unpack(texture)
     local path = TEXTURE_PATH .. file
     if not isKnownFile or isKnownFile(path) then
-        LSM:Register(mediaType, name, path)
-        ns.registered[#ns.registered + 1] = { mediaType, name, path }
+        if LSM:Register(mediaType, name, path) then
+            ns.registered[#ns.registered + 1] = { mediaType, name, path }
+        end
     end
 end
