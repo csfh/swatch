@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Swatch
 ## Group: Brassware
-## Notes: Registers our fonts (Fira Sans and Mono, Inter, Alegreya Sans, JetBrains Mono, Cinzel, Barlow Condensed, Rajdhani) and our status bar, glow and border textures with LibSharedMedia-3.0. A minimap button or /swatch opens a gallery that draws them all; /swatch minimap hides or shows the button.
-## Version: 0.1.0
+## Notes: Our fonts and textures, registered with LibSharedMedia-3.0, and Swatch.UI, the design tokens every Brassware addon draws from (colours, fonts, spacing, textures, backdrops, shadows and their helpers). The fonts are Fira Sans and Mono, Inter, Alegreya Sans, JetBrains Mono, Cinzel, Barlow Condensed and Rajdhani. A minimap button or /swatch opens a gallery that draws them all; /swatch minimap hides or shows the button.
+## Version: 0.2.0
 ## IconTexture: Interface\AddOns\Swatch\Media\Swatch
 ## OptionalDeps: Brassware
 ## SavedVariables: SwatchDB
@@ -14,5 +14,7 @@ Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
 Libs\LibSharedMedia-3.0\lib.xml
 
 Swatch.lua
+UI.lua
+UIKit.lua
 Gallery.lua
 Minimap.lua

@@ -60,6 +60,7 @@ function W.count(object, name) return object.calls[name] and #object.calls[name]
 --   config.knownFiles  false = the client knows none of Swatch's files, so Swatch.lua registers nothing
 --   config.cursor      { x, y } for GetCursorPosition
 --   config.localeMask  the client's locale bit, LibSharedMedia's LOCALE_MASK (default western; ruRU: W.LOCALE_BIT_ruRU)
+--   config.globals     more of the game, by name (CreateFont, CreateColor, C_ClassColor ...)
 function W.boot(config, addon)
     config = config or {}
     W.created = {}
@@ -80,8 +81,9 @@ function W.boot(config, addon)
     local env = {
         type = type, pairs = pairs, ipairs = ipairs, pcall = pcall, tostring = tostring, tonumber = tonumber,
         string = string, math = math, table = table, select = select, setmetatable = setmetatable, rawget = rawget,
-        unpack = unpack or table.unpack,
+        unpack = unpack or table.unpack, error = error,
         LibStub = function() return LSM end,
+        STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF",
         UIParent = newObject("uiparent"), UISpecialFrames = {},
         CreateFrame = function(kind, name, parent, template)
             local frame = newObject(kind, parent)
@@ -101,6 +103,7 @@ function W.boot(config, addon)
     if config.knownFiles == false then
         env.C_UIFileAsset = { IsKnownFile = function() return false end }
     end
+    for name, v in pairs(config.globals or {}) do env[name] = v end -- (what a test adds: CreateFont, CreateColor ...)
     env.SwatchDB = config.db
     env._G = env
 

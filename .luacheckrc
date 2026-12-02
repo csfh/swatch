@@ -21,6 +21,13 @@ globals = {
 read_globals = {
     "LibStub",
     "C_UIFileAsset",
+    -- read by UIKit.lua's helpers (each only inside a function, and each optional)
+    "C_ClassColor",
+    "CreateColor",
+    "CreateFont",
+    "ITEM_QUALITY_COLORS",
+    "RAID_CLASS_COLORS",
+    "STANDARD_TEXT_FONT",
     "CreateFrame",
     "GetCursorPosition",
     "GetMinimapShape",
