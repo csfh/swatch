@@ -1,6 +1,6 @@
 # Swatch
 
-Part of **Brassware**, our set of World of Warcraft addons (Almanac, Atelier, Automaton, Brassware, Halo, Swatch, Tally, Tether, Toaster). With the Brassware addon installed, this addon's
+Part of **Brassware**, our set of World of Warcraft addons (Almanac, Atelier, Automaton, Brassware, Garrison, Halo, Swatch, Tally, Tether, Toaster). With the Brassware addon installed, this addon's
 minimap button is shown in its flyout instead of on the minimap's rim.
 
 Registers our fonts, status bar, glow and border textures with LibSharedMedia-3.0.
