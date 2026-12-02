@@ -74,7 +74,12 @@ print(UI.Wrap("Garrison:", "ChatPrefix") .. " ready")
 - [Depth](#depth)
 - [Opacity](#opacity)
 - [Motion](#motion)
+- [Bars](#bars)
+- [Settings pages](#settings-pages)
+- [Minimap buttons](#minimap-buttons)
+- [Glyphs, anchors and ratios](#glyphs-anchors-and-ratios)
 - [Helpers](#helpers)
+- [Views](#views)
 - [Atelier](#atelier)
 - [Moving an addon onto the tokens](#moving-an-addon-onto-the-tokens)
 
@@ -319,12 +324,15 @@ Font, size, outline, colour, shadow, leading and alignment together, for UI.Font
 | `TypeHeading` | `FontHeading` · `FontSizeBase` · `TextNormal` · LEFT | a section's heading | GameFontNormal |
 | `TypeLabel` | `FontBody` · `FontSizeBase` · `TextHighlight` · LEFT | a control's label | GameFontHighlight |
 | `TypeBody` | `FontBody` · `FontSizeBase` · `TextHighlight` · `LeadingNormal` · LEFT | running text | GameFontHighlight |
-| `TypeButton` | `FontHeading` · `FontSizeBase` · `TextNormal` · LEFT | a button's label | UIPanelButtonTemplate |
+| `TypeButton` | `FontHeading` · `FontSizeBase` · `TextNormal` · CENTER | a button's label | UIPanelButtonTemplate |
+| `TypeButtonHighlight` | `FontHeading` · `FontSizeBase` · `TextHighlight` · CENTER | a button's label under the pointer | UIPanelButtonTemplate's highlight |
+| `TypeButtonDisabled` | `FontHeading` · `FontSizeBase` · `TextDisabled` · CENTER | a button's label when it cannot be used | UIPanelButtonTemplate's disabled |
 | `TypeHint` | `FontBody` · `FontSizeXs` · `TextMuted` · LEFT | a hint, help text | GameFontDisableSmall |
 | `TypeNumber` | `FontNumber` · `FontSizeBase` · `TextHighlight` · RIGHT | numbers in a column | NumberFontNormal |
 | `TypeCode` | `FontCode` · `FontSizeSm` · `TextHighlight` · LEFT | code, paths, names to type |  |
 | `TypeBarLabel` | `FontBar` · `FontSizeXs` · `TextHighlight` · `OutlineThick` · LEFT | a bar's name | Garrison, Tally |
 | `TypeBarValue` | `FontBar` · `FontSizeXs` · `TextHighlight` · `OutlineThick` · RIGHT | a bar's value or time | Garrison, Tally |
+| `TypeCaption` | `FontBody` · `FontSizeXs` · `TextHighlight` · CENTER | small words on a handle or a strip | GameFontHighlightSmall |
 | `TypeBadge` | `FontBar` · `FontSizeXs` · `TextHighlight` · `OutlineThin` · LEFT | a count on an icon | Atelier, Toaster's badge |
 | `TypeToastTitle` | `FontTitle` · `FontSizeLg` · `TextNormal` · LEFT | a toast's title | Toaster |
 | `TypeToastBody` | `FontBody` · `FontSizeBase` · `TextHighlight` · `LeadingRelaxed` · LEFT | a toast's description | Toaster |
@@ -432,6 +440,7 @@ WoW has no border radius: the roundness of a box is whatever its edge texture dr
 | `EdgeDialog` | UI-DialogBox-Border @ 16 | the dialog's heavy edge | Toaster's toasts |
 | `EdgeThick` | "Swatch Thick" @ 16, else UI-DialogBox-Border @ 16 | a thick metal frame | Swatch |
 | `EdgeFrame` | "Swatch Frames" @ 16, else UI-Tooltip-Border @ 14 | a fine metal frame | Swatch |
+| `EdgeTooltipSm` | UI-Tooltip-Border @ 10 | the tooltip's edge, small: a drag handle | Garrison |
 | `RadiusNone` | `EdgeHairline` | square corners |  |
 | `RadiusSm` | `EdgeBevel` | slightly rounded |  |
 | `RadiusMd` | `EdgeTooltip` | rounded |  |
@@ -483,6 +492,7 @@ A ground, an edge and their colours together, for UI.Backdrop(frame, "Panel").
 | `BackdropPopover` | `TextureWhite` · `EdgeTooltip` · `Popover` · `BorderStrong` | a floating surface | Atelier's picker |
 | `BackdropInset` | `TextureWhite` · `EdgeHairline` · `Well` · `Border` | a sunken box | Atelier, Toaster's tabs |
 | `BackdropBar` | `TextureTrough` · `EdgeBevel` · `Popover` · `BorderSteel` | behind a bar | Garrison, Tally |
+| `BackdropHandle` | `TextureTooltipBackground` · `EdgeTooltipSm` · `BarHandle` · `White` | a drag handle | Garrison |
 | `BackdropHairline` | `EdgeHairline` · `BorderSubtle` | only a hairline around | Atelier |
 | `BackdropDialog` | `TextureDialogBackground` · `EdgeDialog` · `White` · `BorderStrong` · tiled 32 | a dialog | the game |
 | `BackdropToast` | `TextureDialogBackground` · `EdgeDialog` · `Black` · `BorderStrong` · tiled 32 | a toast | Toaster |
@@ -572,6 +582,108 @@ Durations in seconds, the shared smoothing rate (UI.Approach), and how often thi
 | `PollNormal` | 0.25 | four times a second | Garrison's redraws |
 | `PollSlow` | 1 | once a second | Garrison's reads |
 
+## Bars
+
+A stack of small status bars (Views.BarStack): framed rows with a fill, and rows of words. The values are Garrison's own, so its bars look as they did before the Views. Heights are BarHeightSm (a header), BarHeight (a line, a note) and BarHeightLg (a bar), BarGap apart.
+
+| Token | Value | Use | Source |
+|---|---|---|---|
+| `BarGround` | 0.04, 0.04, 0.06 @ 0.92 (#0a0a0f) | a framed row's backing | Garrison |
+| `BarLabel` | 0.94, 0.94, 0.97 (#f0f0f7) | a bar's name | Garrison |
+| `BarValue` | = `White` | a bar's time or count (alias of White) | Garrison |
+| `BarValueBound` | 0.77, 0.78, 0.83 (#c4c7d4) | a time that is only an upper limit: a shade off white | Garrison |
+| `BarWords` | = `TextPale` | a line of words and a note (alias of TextPale) | Garrison |
+| `BarHeaderCount` | 0.56, 0.58, 0.65 (#8f94a6) | the count beside a group's header | Garrison |
+| `BarHeaderTint` | 0.45 | how far a header's side colour is mixed toward white, to read on the dark | Garrison |
+| `BarHandle` | 0.2, 0.2, 0.3 @ 0.85 (#33334d) | the drag handle's ground | Garrison |
+| `BarFillFull` | 1 | a fill's alpha: a timer, a score | Garrison |
+| `BarFillStrong` | 0.75 | a capture the enemy is making | Garrison |
+| `BarFillSoft` | 0.45 | a capture our side is making | Garrison |
+| `BarFillIndeterminate` | 0.15 | a full, dim fill for a time not known | Garrison |
+| `BarSparkMin` | 0 | below this fraction the spark hides | Garrison |
+| `BarSparkMax` | 1 | above this one too | Garrison |
+| `BarSparkWidth` | 5 | the spark's width, Swatch's glint | Garrison |
+| `BarSparkHeight` | 18 | its height | Garrison |
+| `BarSparkWidthPlain` | 12 | the spark's width, the game's own | Garrison |
+| `BarSparkHeightPlain` | 22 | its height | Garrison |
+| `BarInsetLeft` | 1 | the fill and face inside the row's edge: left | Garrison |
+| `BarInsetRight` | 2 | right | Garrison |
+| `BarInsetTop` | 1 | top | Garrison |
+| `BarInsetBottom` | 2 | bottom | Garrison |
+| `BarGlossInsetLeft` | 2 | the game's plain gloss line: from the left | Garrison |
+| `BarGlossInsetRight` | 3 | from the right | Garrison |
+| `BarGlossInsetTop` | 2 | from the top | Garrison |
+| `BarGlossHeight` | 1 | its height | Garrison |
+| `BarIconInset` | 5 | a map icon from the row's left | Garrison |
+| `BarTextInset` | 6 | a name and a value from the row's sides, and from each other | Garrison |
+| `BarTextInsetIcon` | 23 | a name from the left when an icon is there | Garrison |
+| `BarWordsInset` | 2 | the words of a row of words from its sides | Garrison |
+| `BarLevelRow` | 1 | a row above the stack, in frame levels | Garrison |
+| `BarLevelFill` | 1 | a fill above its row | Garrison |
+| `BarLevelOverlay` | 3 | the edge, gloss, spark, icon and words above the row | Garrison |
+| `BarSublayerFace` | 1 | the face in the row's BACKGROUND layer | Garrison |
+| `BarSublayerGloss` | 1 | the gloss in the overlay's BACKGROUND layer | Garrison |
+| `BarSublayerSpark` | 2 | the spark in the ARTWORK layer | Garrison |
+| `BarSublayerIcon` | 3 | the icon above it | Garrison |
+| `BarStackWidth` | 240 | a stack's width before a size is chosen | Garrison |
+| `BarStackScale` | 1 | its scale | Garrison |
+| `BarStackPoint` | "TOP" | where it sits on the screen: the point, of the stack and the screen alike | Garrison |
+| `BarStackX` | 0 | its offset from there, across | Garrison |
+| `BarStackY` | -190 | and down | Garrison |
+| `BarStackHandleHeight` | 14 | the drag handle the rows hang from | Garrison |
+
+## Settings pages
+
+A settings page in the game's Settings panel (Views.SettingsPage). The rhythm is the Gaps section's; the controls are the game's own templates, named here, with their words set in the Type styles. A slider preset is { min, max, step, format, factor }: the label shows format of the value times factor, rounded.
+
+| Token | Value | Use | Source |
+|---|---|---|---|
+| `SliderScale` | 0.5 to 2, step 0.05, "%d%%" of 100 times it | a size, as a percentage | Garrison |
+| `SliderStackWidth` | 160 to 400, step 10, "%d px" of 1 times it | a stack's width in pixels | Garrison |
+| `SliderWidth` | 260 | a slider's width | the settings pages |
+| `ButtonWidthLg` | 160 | a wide button | the settings pages |
+| `TemplateCheck` | "UICheckButtonTemplate" | a checkbox | the game |
+| `TemplateButton` | "UIPanelButtonTemplate" | a button | the game |
+| `TemplateSlider` | "MinimalSliderWithSteppersTemplate" | the slider the Settings panel uses | the game |
+| `TemplateSliderPlain` | "OptionsSliderTemplate" | the older slider, where the client lacks that one | the game |
+| `TemplateBackdrop` | "BackdropTemplate" | a frame that can have a backdrop | the game |
+
+## Minimap buttons
+
+An addon's button on the minimap's rim (Views.MinimapButton), or in Brassware's flyout when Brassware takes it. Each member of the set has its own place on the rim, so they do not sit on each other.
+
+| Token | Value | Use | Source |
+|---|---|---|---|
+| `MinimapLevel` | 8 | the button's frame level | the minimap buttons |
+| `MinimapPressDip` | 1 | how far the icon dips while pressed, right and down | the game's own minimap buttons |
+| `MinimapIconPath` | "Interface\AddOns\%s\Media\%s" | an addon's icon: its folder, then its name | the set's icons |
+| `TextureMinimapHighlight` | UI-Minimap-ZoomButton-Highlight | the glow while pointed at | the game |
+| `TextureMinimapBackground` | UI-Minimap-Background | the dark disc behind the icon | the game |
+| `TextureMinimapBorder` | MiniMap-TrackingBorder | the ring | the game |
+| `MaskWrap` | "CLAMPTOBLACKADDITIVE" | how the round mask wraps | the minimap buttons |
+| `MinimapAngleGarrison` | 20 | Garrison's place: degrees, counter-clockwise from the right | Garrison |
+| `MinimapAngleAlmanac` | 110 | Almanac's | Almanac |
+| `MinimapAngleSwatch` | 155 | Swatch's | Swatch |
+| `MinimapAngleToaster` | 200 | Toaster's | Toaster |
+| `MinimapAngleBrassware` | 225 | Brassware's own | Brassware |
+| `MinimapAngleAtelier` | 245 | Atelier's | Atelier |
+| `MinimapAngleTally` | 290 | Tally's | Tally |
+| `MinimapAngleAutomaton` | 320 | Automaton's | Automaton |
+| `MinimapAngleHalo` | 340 | Halo's | Halo |
+| `MinimapAngleTether` | 350 | Tether's | Tether |
+
+## Glyphs, anchors and ratios
+
+Signs a View writes, where its tooltips open, and the ratios it measures with.
+
+| Token | Value | Use | Source |
+|---|---|---|---|
+| `AnchorTooltip` | "ANCHOR_RIGHT" | where a control's tooltip opens | the settings pages |
+| `AnchorTooltipMinimap` | "ANCHOR_LEFT" | where a minimap button's tooltip opens (toward the screen) | the minimap buttons |
+| `GlyphAtMost` | "≤" | "at most" before an upper limit (only Swatch's fonts are sure to have it) | Garrison |
+| `GlyphAtMostPlain` | "<" | the same in the game's own font | Garrison |
+| `RatioHalf` | 0.5 | a half: a radius from a width |  |
+
 ## Helpers
 
 | Helper | What it does |
@@ -591,10 +703,118 @@ Durations in seconds, the shared smoothing rate (UI.Approach), and how often thi
 | `UI.FontObject` | a Font for a text style, for SetFontObject: made once (named SwatchFont<Style>), kept up to date |
 | `UI.Backdrop` | gives a frame made with BackdropTemplate a backdrop: its ground, edge and colours; overrides = { fill = "Card", edge = "Bevel", ... } |
 | `UI.Shadow` | draws a soft shadow around a frame ("Sm", "Md", "Lg"; "None" takes it away); false when the client does not know the shadow's files yet (a restart) |
+| `UI.Ground` | gives a frame made with BackdropTemplate a ground only, a texture in a colour, with no edge and no inset: UI.Ground(frame, "TooltipBackground", "BarGround") |
+| `UI.Edge` | gives a frame made with BackdropTemplate an edge only, in a colour: Swatch's when registered, else the Blizzard file at its own size: UI.Edge(frame, "Bevel", "BorderSteel") |
+| `UI.Round` | a value to the nearest step (0.05, 10, ...); a step of 1/n is rounded as n parts, so 0.05 gives 0.75 exactly |
+| `UI.Format` | a slider preset's label for a value: its format of value times factor, rounded (UI.Format("Scale", 0.75) is "75%") |
+| `UI.RimPoint` | where a button sits on the minimap's rim, as x, y from its centre: angle in degrees (counter-clockwise from the right), the rim's radius, and true for a square minimap (the button then runs along its edge, MinimapSquareInset in from the corners) |
+| `UI.RimAngle` | the angle, in degrees from 0 to 360 counter-clockwise from the right, of a point dx, dy from the minimap's centre (where a dragged button goes) |
 | `UI.Ease` | a curve's value at t (0..1, clamped): "Linear", "In", "Out", "InOut", "OutCubic" |
 | `UI.Approach` | moves current toward target for a frame of dt seconds, by 1 - e^(-rate dt) of the way (rate: SmoothRate unless given): the smoothing every addon used |
 | `UI.Has` | true when there is a token or helper of that name (reading one that is not there raises) |
 | `UI.Names` | every token's name, sorted, in a new table (Swatch.UI cannot be listed with pairs) |
+
+## Views
+
+Swatch.Views are the set's components: an addon hands a View data, words and callbacks, and the View draws, every
+value it draws with a token above. An addon that uses them keeps only its models and controllers: it makes no frame
+that shows and holds no colour, size, font or file (brassware/scripts/tests/test_mvc.lua checks Garrison for that;
+tools/test_views_lint.lua checks the Views use nothing but tokens).
+
+```lua
+local Views = Swatch.Views
+local stack = Views.BarStack{ owner = "Garrison", layout = function() return GarrisonDB.layout end }
+stack:Create()                        -- at login
+stack:Show({ { key = "gate", kind = "timer", label = "Battle begins", text = "0:36", fraction = 0.6 } })
+```
+
+- Options are checked: an unknown one, a missing one or one of the wrong type raises where it is written. There are
+  no style options; a View takes what a thing is, never how it looks.
+- A View is an object of methods, called with a colon. Its frames cannot be reached; what it shows is read through
+  its own accessors (`BarStack:Rows()`, `SettingsPage:Items()`).
+- Making a View makes no frame: it makes them when asked (`Create`, `Register`, `Show`).
+- With an owner, a View offers its parts to Atelier on the owner's behalf, as `@<owner>/<key>`.
+
+### Views.Chat
+
+An addon's lines in the chat frame: its name in the ChatPrefix colour, then the words.
+
+| Option | Type | Needed | What it is |
+|---|---|---|---|
+| `owner` | string | yes | the addon's name, written before each line |
+
+| Method | What it does |
+|---|---|
+| `:Say(text)` | one line: the owner's name, then the text |
+| `:Line(text)` | a line under the last one, indented, without the name |
+
+### Views.BarStack
+
+A movable stack of small status bars, from a list of bars (data: see ViewBars.lua), with its place and size kept in a layout table the addon saves.
+
+| Option | Type | Needed | What it is |
+|---|---|---|---|
+| `owner` | string | yes | the addon's name: the frame is <owner>Frame, Atelier's items @<owner>/... |
+| `layout` | function | yes | returns the saved layout table: { point, rel, x, y, scale, width, up, locked } |
+| `sample` | function or nil | no | returns a list of sample bars, for Atelier's studio |
+
+| Method | What it does |
+|---|---|
+| `:Create()` | makes the frame (once, at login) and puts it where the layout says |
+| `:Show(bars)` | draws the list, a row per bar, in order |
+| `:Hide()` | takes every row down |
+| `:Layout()` | puts the stack where the layout table says (after the addon changed or reset it) |
+| `:SetScale(scale)` | a new size, the stack staying where it is on the screen |
+| `:SetWidth(width)` | a new width |
+| `:SetUp(up)` | true: the rows rise above the handle; false: they hang below it |
+| `:SetLocked(locked)` | false: a handle shows and the stack can be dragged |
+| `:IsLocked()` | whether it is locked |
+| `:IsUp()` | whether it grows upwards |
+| `:Scale()` | its scale |
+| `:Width()` | its width |
+| `:Rows()` | what is drawn, as data, a new table each call: { key, kind, label, text (as drawn), framed, height, bound, labelColor, textColor (token names), icon (its crop), fillValue, fillTone, fillAlpha, rightValue, rightTone, spark } |
+| `:State()` | the frame as data: { created, locked, up, scale, width, point, rel, x, y, mouse, handleShown, clamp = { left, right, top, bottom } } |
+
+### Views.SettingsPage
+
+An addon's page in the game's Settings panel: a title, a subtitle, then headings, checkboxes, sliders and buttons in order, each control with a getter and a setter.
+
+| Option | Type | Needed | What it is |
+|---|---|---|---|
+| `owner` | string | yes | the addon's name: the page's title and its name in the Settings panel |
+| `subtitle` | string or nil | no | a line under the title |
+| `onDefault` | function or nil | no | called by the panel's Defaults button, before the controls read again |
+
+| Method | What it does |
+|---|---|
+| `:Heading(text)` | a heading over the controls after it |
+| `:Check{ text, tooltip, get, set }` | a checkbox |
+| `:Slider{ label, preset, get, set }` | a slider with steppers, its label above it |
+| `:Button{ text, tooltipTitle, tooltip, onClick }` | a button |
+| `:Register()` | builds the page and adds it to the Settings panel; false when the client has none |
+| `:Open()` | opens the Settings panel at this page |
+| `:Refresh()` | every control reads its getter again |
+| `:IsRegistered()` | whether the page is in the Settings panel |
+| `:Items()` | what is on the page, in order, as the addon handed it over: { kind, text, label, preset, tooltip, tooltipTitle, get, set, onClick } |
+
+### Views.MinimapButton
+
+An addon's button on the minimap's rim (or in Brassware's flyout): its icon, a click, a tooltip, dragged round the rim; where it sits and whether it shows are kept in a table the addon saves.
+
+| Option | Type | Needed | What it is |
+|---|---|---|---|
+| `owner` | string | yes | the addon's name: the title, the icon (MinimapIconPath: the owner's own, in its Media folder), the place to start from (the token MinimapAngle<owner>) and the frame's name (<owner>MinimapButton) |
+| `state` | function | yes | returns the saved table { hide, angle }, asked each time it is needed |
+| `onClick` | function | yes | called with the mouse button when it is clicked |
+| `lines` | table | yes | the tooltip's lines under the title ("Left-click: settings") |
+
+| Method | What it does |
+|---|---|
+| `:Create()` | at login: joins Brassware, or makes the button on the rim |
+| `:SetShown(on)` | shows or hides it, wherever it lives, and keeps the choice |
+| `:IsShown()` | whether it is to show (the saved switch) |
+| `:Refresh()` | after a reset: back to the saved place and switch |
+| `:IsGrouped()` | whether Brassware holds it |
 
 ## Atelier
 

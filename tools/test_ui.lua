@@ -33,7 +33,14 @@ local bare = { string = string, math = math, setmetatable = setmetatable, rawget
     ipairs = ipairs, tostring = tostring, tonumber = tonumber, error = error, pcall = pcall, unpack = unpack }
 bare._G = bare
 local ns = { registered = {} }
-for _, file in ipairs({ "UI.lua", "UIKit.lua" }) do
+-- the tokens, their helpers and the Views, in the toc's order
+local files = {}
+for line in io.lines(src .. "Swatch.toc") do
+    local file = line:match("^([%w_]+%.lua)%s*$")
+    if file and (file == "UI.lua" or file == "UIKit.lua" or file:find("^View")) then files[#files + 1] = file end
+end
+check(#files >= 6, "the toc lists UI.lua, UIKit.lua and the View files (" .. #files .. ")")
+for _, file in ipairs(files) do
     local chunk = assert(loadfile(src .. file))
     setfenv(chunk, bare)
     local ok, err = pcall(chunk, "Swatch", ns)
@@ -119,6 +126,7 @@ local function kindOf(v)
     if v.edge then return "backdrop" end
     if v.size and v.alpha then return "shadow" end
     if v.x and v.color then return "textshadow" end
+    if v.min and v.step then return "slider" end
     return "table"
 end
 local function names(key, field, want)
@@ -144,6 +152,12 @@ for key, value in pairs(UI) do
             and type(value.fileSize) == "number", key .. " is a whole edge")
     elseif kind == "texture" then
         check(value.name ~= nil or value.file ~= nil or key == "TextureSheen", key .. " has a name or a file")
+    elseif kind == "slider" then
+        check(type(value.min) == "number" and type(value.max) == "number" and value.min < value.max
+            and type(value.step) == "number" and value.step > 0 and type(value.format) == "string"
+            and type(value.factor) == "number", key .. " is a whole slider preset")
+    elseif kind == "table" then
+        check(false, key .. " is a table of no known shape")
     end
 end
 for _, key in ipairs({ "RadiusNone", "RadiusSm", "RadiusMd", "RadiusLg" }) do

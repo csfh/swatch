@@ -269,12 +269,17 @@ def("TypeSubtitle", style("FontBody", "FontSizeXs", nil, "TextMuted"), "the line
 def("TypeHeading", style("FontHeading", "FontSizeBase", nil, "TextNormal"), "a section's heading", "GameFontNormal")
 def("TypeLabel", style("FontBody", "FontSizeBase", nil, "TextHighlight"), "a control's label", "GameFontHighlight")
 def("TypeBody", style("FontBody", "FontSizeBase", nil, "TextHighlight", "LeadingNormal"), "running text", "GameFontHighlight")
-def("TypeButton", style("FontHeading", "FontSizeBase", nil, "TextNormal"), "a button's label", "UIPanelButtonTemplate")
+def("TypeButton", style("FontHeading", "FontSizeBase", nil, "TextNormal", nil, "CENTER"), "a button's label", "UIPanelButtonTemplate")
+def("TypeButtonHighlight", style("FontHeading", "FontSizeBase", nil, "TextHighlight", nil, "CENTER"),
+    "a button's label under the pointer", "UIPanelButtonTemplate's highlight")
+def("TypeButtonDisabled", style("FontHeading", "FontSizeBase", nil, "TextDisabled", nil, "CENTER"),
+    "a button's label when it cannot be used", "UIPanelButtonTemplate's disabled")
 def("TypeHint", style("FontBody", "FontSizeXs", nil, "TextMuted"), "a hint, help text", "GameFontDisableSmall")
 def("TypeNumber", style("FontNumber", "FontSizeBase", nil, "TextHighlight", nil, "RIGHT"), "numbers in a column", "NumberFontNormal")
 def("TypeCode", style("FontCode", "FontSizeSm", nil, "TextHighlight"), "code, paths, names to type", "")
 def("TypeBarLabel", style("FontBar", "FontSizeXs", "OutlineThick", "TextHighlight"), "a bar's name", "Garrison, Tally")
 def("TypeBarValue", style("FontBar", "FontSizeXs", "OutlineThick", "TextHighlight", nil, "RIGHT"), "a bar's value or time", "Garrison, Tally")
+def("TypeCaption", style("FontBody", "FontSizeXs", nil, "TextHighlight", nil, "CENTER"), "small words on a handle or a strip", "GameFontHighlightSmall")
 def("TypeBadge", style("FontBar", "FontSizeXs", "OutlineThin", "TextHighlight"), "a count on an icon", "Atelier, Toaster's badge")
 def("TypeToastTitle", style("FontTitle", "FontSizeLg", nil, "TextNormal"), "a toast's title", "Toaster")
 def("TypeToastBody", style("FontBody", "FontSizeBase", nil, "TextHighlight", "LeadingRelaxed"), "a toast's description", "Toaster")
@@ -379,6 +384,7 @@ def("EdgeTooltip", edge(nil, 14, 3, TOOLTIP_BORDER, 14), "the tooltip's rounded 
 def("EdgeDialog", edge(nil, 16, 4, DIALOG_BORDER, 16), "the dialog's heavy edge", "Toaster's toasts")
 def("EdgeThick", edge("Swatch Thick", 16, 4, DIALOG_BORDER, 16), "a thick metal frame", "Swatch")
 def("EdgeFrame", edge("Swatch Frames", 16, 4, TOOLTIP_BORDER, 14), "a fine metal frame", "Swatch")
+def("EdgeTooltipSm", edge(nil, 10, 0, TOOLTIP_BORDER, 10), "the tooltip's edge, small: a drag handle", "Garrison")
 def("RadiusNone", "EdgeHairline", "square corners", "")
 def("RadiusSm", "EdgeBevel", "slightly rounded", "")
 def("RadiusMd", "EdgeTooltip", "rounded", "")
@@ -429,6 +435,7 @@ def("BackdropCard", backdrop("TextureWhite", "EdgeHairline", "Card", "Border"), 
 def("BackdropPopover", backdrop("TextureWhite", "EdgeTooltip", "Popover", "BorderStrong"), "a floating surface", "Atelier's picker")
 def("BackdropInset", backdrop("TextureWhite", "EdgeHairline", "Well", "Border"), "a sunken box", "Atelier, Toaster's tabs")
 def("BackdropBar", backdrop("TextureTrough", "EdgeBevel", "Popover", "BorderSteel"), "behind a bar", "Garrison, Tally")
+def("BackdropHandle", backdrop("TextureTooltipBackground", "EdgeTooltipSm", "BarHandle", "White"), "a drag handle", "Garrison")
 def("BackdropHairline", backdrop(nil, "EdgeHairline", nil, "BorderSubtle"), "only a hairline around", "Atelier")
 def("BackdropDialog", backdrop("TextureDialogBackground", "EdgeDialog", "White", "BorderStrong", 32), "a dialog", "the game")
 def("BackdropToast", backdrop("TextureDialogBackground", "EdgeDialog", "Black", "BorderStrong", 32), "a toast", "Toaster")
@@ -505,6 +512,104 @@ def("DelayClose", 0.8, "how long before a menu left by the pointer closes", "Bra
 def("PollFast", 0.05, "a check twenty times a second", "")
 def("PollNormal", 0.25, "four times a second", "Garrison's redraws")
 def("PollSlow", 1, "once a second", "Garrison's reads")
+
+--------------------------------------------------------------------------------
+-- Components: what the Views (ViewBars.lua, ViewPage.lua, ViewMinimap.lua) draw with. A View holds no value of its own,
+-- so every size, colour, offset and file it uses is one of these, or one of the general tokens above.
+--------------------------------------------------------------------------------
+
+begin("Bars",
+    "A stack of small status bars (Views.BarStack): framed rows with a fill, and rows of words. The values are Garrison's " ..
+    "own, so its bars look as they did before the Views. Heights are BarHeightSm (a header), BarHeight (a line, a note) " ..
+    "and BarHeightLg (a bar), BarGap apart.")
+def("BarGround", rgb(0.04, 0.04, 0.06, 0.92), "a framed row's backing", "Garrison")
+def("BarLabel", rgb(0.94, 0.94, 0.97), "a bar's name", "Garrison")
+def("BarValue", UI.White, "a bar's time or count (alias of White)", "Garrison")
+def("BarValueBound", rgb(0.77, 0.78, 0.83), "a time that is only an upper limit: a shade off white", "Garrison")
+def("BarWords", UI.TextPale, "a line of words and a note (alias of TextPale)", "Garrison")
+def("BarHeaderCount", rgb(0.56, 0.58, 0.65), "the count beside a group's header", "Garrison")
+def("BarHeaderTint", 0.45, "how far a header's side colour is mixed toward white, to read on the dark", "Garrison")
+def("BarHandle", rgb(0.2, 0.2, 0.3, 0.85), "the drag handle's ground", "Garrison")
+def("BarFillFull", 1, "a fill's alpha: a timer, a score", "Garrison")
+def("BarFillStrong", 0.75, "a capture the enemy is making", "Garrison")
+def("BarFillSoft", 0.45, "a capture our side is making", "Garrison")
+def("BarFillIndeterminate", 0.15, "a full, dim fill for a time not known", "Garrison")
+def("BarSparkMin", 0.002, "below this fraction the spark hides", "Garrison")
+def("BarSparkMax", 0.998, "above this one too", "Garrison")
+def("BarSparkWidth", 5, "the spark's width, Swatch's glint", "Garrison")
+def("BarSparkHeight", 18, "its height", "Garrison")
+def("BarSparkWidthPlain", 12, "the spark's width, the game's own", "Garrison")
+def("BarSparkHeightPlain", 22, "its height", "Garrison")
+def("BarInsetLeft", 1, "the fill and face inside the row's edge: left", "Garrison")
+def("BarInsetRight", 2, "right", "Garrison")
+def("BarInsetTop", 1, "top", "Garrison")
+def("BarInsetBottom", 2, "bottom", "Garrison")
+def("BarGlossInsetLeft", 2, "the game's plain gloss line: from the left", "Garrison")
+def("BarGlossInsetRight", 3, "from the right", "Garrison")
+def("BarGlossInsetTop", 2, "from the top", "Garrison")
+def("BarGlossHeight", 1, "its height", "Garrison")
+def("BarIconInset", 5, "a map icon from the row's left", "Garrison")
+def("BarTextInset", 6, "a name and a value from the row's sides, and from each other", "Garrison")
+def("BarTextInsetIcon", 23, "a name from the left when an icon is there", "Garrison")
+def("BarWordsInset", 2, "the words of a row of words from its sides", "Garrison")
+def("BarLevelRow", 1, "a row above the stack, in frame levels", "Garrison")
+def("BarLevelFill", 1, "a fill above its row", "Garrison")
+def("BarLevelOverlay", 3, "the edge, gloss, spark, icon and words above the row", "Garrison")
+def("BarSublayerFace", 1, "the face in the row's BACKGROUND layer", "Garrison")
+def("BarSublayerGloss", 1, "the gloss in the overlay's BACKGROUND layer", "Garrison")
+def("BarSublayerSpark", 2, "the spark in the ARTWORK layer", "Garrison")
+def("BarSublayerIcon", 3, "the icon above it", "Garrison")
+def("BarStackWidth", 240, "a stack's width before a size is chosen", "Garrison")
+def("BarStackScale", 1, "its scale", "Garrison")
+def("BarStackPoint", "TOP", "where it sits on the screen: the point, of the stack and the screen alike", "Garrison")
+def("BarStackX", 0, "its offset from there, across", "Garrison")
+def("BarStackY", -190, "and down", "Garrison")
+def("BarStackHandleHeight", 14, "the drag handle the rows hang from", "Garrison")
+
+begin("Settings pages",
+    "A settings page in the game's Settings panel (Views.SettingsPage). The rhythm is the Gaps section's; the controls " ..
+    "are the game's own templates, named here, with their words set in the Type styles. A slider preset is " ..
+    "{ min, max, step, format, factor }: the label shows format of the value times factor, rounded.")
+def("SliderScale", { min = 0.5, max = 2, step = 0.05, format = "%d%%", factor = 100 }, "a size, as a percentage", "Garrison")
+def("SliderStackWidth", { min = 160, max = 400, step = 10, format = "%d px", factor = 1 }, "a stack's width in pixels",
+    "Garrison")
+def("SliderWidth", 260, "a slider's width", "the settings pages")
+def("ButtonWidthLg", 160, "a wide button", "the settings pages")
+def("TemplateCheck", "UICheckButtonTemplate", "a checkbox", "the game")
+def("TemplateButton", "UIPanelButtonTemplate", "a button", "the game")
+def("TemplateSlider", "MinimalSliderWithSteppersTemplate", "the slider the Settings panel uses", "the game")
+def("TemplateSliderPlain", "OptionsSliderTemplate", "the older slider, where the client lacks that one", "the game")
+def("TemplateBackdrop", "BackdropTemplate", "a frame that can have a backdrop", "the game")
+
+begin("Minimap buttons",
+    "An addon's button on the minimap's rim (Views.MinimapButton), or in Brassware's flyout when Brassware takes it. " ..
+    "Each member of the set has its own place on the rim, so they do not sit on each other.")
+def("MinimapLevel", 8, "the button's frame level", "the minimap buttons")
+def("MinimapPressDip", 1, "how far the icon dips while pressed, right and down", "the game's own minimap buttons")
+def("MinimapIconPath", "Interface\\AddOns\\%s\\Media\\%s", "an addon's icon: its folder, then its name", "the set's icons")
+def("TextureMinimapHighlight", texture("texture", nil, "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"),
+    "the glow while pointed at", "the game")
+def("TextureMinimapBackground", texture("texture", nil, "Interface\\Minimap\\UI-Minimap-Background"),
+    "the dark disc behind the icon", "the game")
+def("TextureMinimapBorder", texture("texture", nil, "Interface\\Minimap\\MiniMap-TrackingBorder"), "the ring", "the game")
+def("MaskWrap", "CLAMPTOBLACKADDITIVE", "how the round mask wraps", "the minimap buttons")
+def("MinimapAngleGarrison", 20, "Garrison's place: degrees, counter-clockwise from the right", "Garrison")
+def("MinimapAngleAlmanac", 110, "Almanac's", "Almanac")
+def("MinimapAngleSwatch", 155, "Swatch's", "Swatch")
+def("MinimapAngleToaster", 200, "Toaster's", "Toaster")
+def("MinimapAngleBrassware", 225, "Brassware's own", "Brassware")
+def("MinimapAngleAtelier", 245, "Atelier's", "Atelier")
+def("MinimapAngleTally", 290, "Tally's", "Tally")
+def("MinimapAngleAutomaton", 320, "Automaton's", "Automaton")
+def("MinimapAngleHalo", 340, "Halo's", "Halo")
+def("MinimapAngleTether", 350, "Tether's", "Tether")
+
+begin("Glyphs, anchors and ratios", "Signs a View writes, where its tooltips open, and the ratios it measures with.")
+def("AnchorTooltip", "ANCHOR_RIGHT", "where a control's tooltip opens", "the settings pages")
+def("AnchorTooltipMinimap", "ANCHOR_LEFT", "where a minimap button's tooltip opens (toward the screen)", "the minimap buttons")
+def("GlyphAtMost", "\226\137\164", "\"at most\" before an upper limit (only Swatch's fonts are sure to have it)", "Garrison")
+def("GlyphAtMostPlain", "<", "the same in the game's own font", "Garrison")
+def("RatioHalf", 0.5, "a half: a radius from a width", "")
 
 --------------------------------------------------------------------------------
 -- Scales: each in its rising order (tools/test_ui.lua checks they rise)

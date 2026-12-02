@@ -49,6 +49,7 @@ local SHAPES = {
     backdrop = function(t) return t.edge ~= nil end,
     shadow = function(t) return t.size ~= nil and t.alpha ~= nil end,
     ["text shadow"] = function(t) return t.x ~= nil and t.color ~= nil end,
+    slider = function(t) return t.min ~= nil and t.max ~= nil and t.step ~= nil and t.format ~= nil end,
 }
 
 -- A token from a table, a full name or a short name ("Body" with prefix "Type": TypeBody), of the kind asked for. A
@@ -359,6 +360,73 @@ helper("Shadow", "draws a soft shadow around a frame (\"Sm\", \"Md\", \"Lg\"; \"
     return true
 end)
 
+-- A ground with no edge, behind something else's edge (a bar's backing: its edge is drawn above the fill, on a frame of
+-- its own). The frame is made with BackdropTemplate.
+helper("Ground", "gives a frame made with BackdropTemplate a ground only, a texture in a colour, with no edge and no " ..
+    "inset: UI.Ground(frame, \"TooltipBackground\", \"BarGround\")", function(frame, ground, fill)
+    if type(frame) ~= "table" or not frame.SetBackdrop then
+        fail("Ground", "the frame has no SetBackdrop (make it with the BackdropTemplate)")
+    end
+    local t = token(ground, "Texture", "Ground", "texture")
+    local c = color(fill, "Ground")
+    frame:SetBackdrop({ bgFile = UI.Media(t), insets = { left = 0, right = 0, top = 0, bottom = 0 } })
+    frame:SetBackdropColor(c[1], c[2], c[3], c[4])
+    return frame
+end)
+
+-- An edge with no ground, laid over something drawn below it (a bar's fill).
+helper("Edge", "gives a frame made with BackdropTemplate an edge only, in a colour: Swatch's when registered, else the " ..
+    "Blizzard file at its own size: UI.Edge(frame, \"Bevel\", \"BorderSteel\")", function(frame, edgeName, line)
+    if type(frame) ~= "table" or not frame.SetBackdrop then
+        fail("Edge", "the frame has no SetBackdrop (make it with the BackdropTemplate)")
+    end
+    local e = token(edgeName, "Edge", "Edge", "edge")
+    local c = color(line, "Edge")
+    local edgeFile = e.name and registered("border", e.name)
+    local edgeSize = e.size
+    if not edgeFile then edgeFile, edgeSize = e.file, e.fileSize end
+    frame:SetBackdrop({ edgeFile = edgeFile, edgeSize = edgeSize })
+    frame:SetBackdropBorderColor(c[1], c[2], c[3], c[4])
+    return frame
+end)
+
+--------------------------------------------------------------------------------
+-- Numbers: rounding, a slider's label, the minimap's rim
+--------------------------------------------------------------------------------
+
+helper("Round", "a value to the nearest step (0.05, 10, ...); a step of 1/n is rounded as n parts, so 0.05 gives 0.75 " ..
+    "exactly", function(v, step)
+    if type(v) ~= "number" or type(step) ~= "number" or step <= 0 then fail("Round", "a number and a step above 0") end
+    local parts = 1 / step
+    local whole = math.floor(parts + 0.5)
+    if math.abs(parts - whole) < 1e-9 then return math.floor(v * whole + 0.5) / whole end
+    return math.floor(v / step + 0.5) * step
+end)
+
+helper("Format", "a slider preset's label for a value: its format of value times factor, rounded " ..
+    "(UI.Format(\"Scale\", 0.75) is \"75%\")", function(preset, v)
+    local s = token(preset, "Slider", "Format", "slider")
+    if type(v) ~= "number" then fail("Format", "no value " .. tostring(v)) end
+    return s.format:format(math.floor(v * (s.factor or 1) + 0.5))
+end)
+
+helper("RimPoint", "where a button sits on the minimap's rim, as x, y from its centre: angle in degrees (counter-" ..
+    "clockwise from the right), the rim's radius, and true for a square minimap (the button then runs along its edge, " ..
+    "MinimapSquareInset in from the corners)", function(angle, radius, square)
+    local a = math.rad(angle)
+    local x, y = math.cos(a), math.sin(a)
+    if square then
+        local diagonal = math.sqrt(2 * radius * radius) - rawget(UI, "MinimapSquareInset")
+        return math.max(-radius, math.min(x * diagonal, radius)), math.max(-radius, math.min(y * diagonal, radius))
+    end
+    return x * radius, y * radius
+end)
+
+helper("RimAngle", "the angle, in degrees from 0 to 360 counter-clockwise from the right, of a point dx, dy from the " ..
+    "minimap's centre (where a dragged button goes)", function(dx, dy)
+    return math.deg((math.atan2 or math.atan)(dy, dx)) % 360
+end)
+
 --------------------------------------------------------------------------------
 -- Motion
 --------------------------------------------------------------------------------
@@ -436,8 +504,24 @@ local sealed = setmetatable({}, {
 })
 ns.UI = sealed
 
--- the global: Swatch.UI, and nothing of the addon's insides
-local public = setmetatable({}, { __index = { UI = sealed }, __newindex = readOnly("Swatch"), __metatable = false })
+-- Swatch.Views, the components (ViewKit.lua and the View*.lua files after it fill ns.viewStore): sealed the same way, so
+-- a View that is not there raises where it is asked for, and none can be added or replaced from outside.
+local viewStore = {}
+ns.viewStore = viewStore
+local views = setmetatable({}, {
+    __index = function(_, key)
+        local v = viewStore[key]
+        if v == nil then error("Swatch.Views: no view " .. tostring(key), 2) end
+        return v
+    end,
+    __newindex = readOnly("Swatch.Views"),
+    __metatable = false,
+})
+ns.Views = views
+
+-- the global: Swatch.UI and Swatch.Views, and nothing of the addon's insides
+local public = setmetatable({}, { __index = { UI = sealed, Views = views }, __newindex = readOnly("Swatch"),
+    __metatable = false })
 if _G then _G.Swatch = public end
 
 return sealed

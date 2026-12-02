@@ -21,10 +21,21 @@ end
 -- Every object made since the last boot, in order: the test counts what the gallery drew by looking through it.
 W.created = {}
 
+-- a template's named children (UICheckButtonTemplate's Text, MinimalSliderWithSteppersTemplate's Slider,
+-- OptionsSliderTemplate's Text, Low and High): made when first read, as the template would have made them
+local CHILDREN = { Text = true, Slider = true, Low = true, High = true }
+local KINDS = { fontstring = "FontString", texture = "Texture", tooltip = "GameTooltip" }
+
 function W.newObject(kind, parent)
-    local o = { kind = kind, parent = parent, calls = {}, shown = true, scripts = {}, width = 0, range = 0, scroll = 0 }
+    local o = { kind = kind, parent = parent, calls = {}, shown = true, scripts = {}, hooks = {}, width = 0, height = 0,
+        level = 0, range = 0, scroll = 0 }
     W.created[#W.created + 1] = o
     return setmetatable(o, { __index = function(t, name)
+        if CHILDREN[name] and rawget(t, "template") then
+            local child = W.newObject("fontstring", t)
+            rawset(t, name, child)
+            return child
+        end
         if name:find("^%l") then return nil end -- a field nobody set is nil, as on a real widget (only methods are capitalised)
         return function(_, ...)
             local list = rawget(t, "calls")
@@ -37,9 +48,34 @@ function W.newObject(kind, parent)
             elseif name == "SetShown" then t.shown = a and true or false
             elseif name == "SetScript" then t.scripts[a] = b
             elseif name == "GetScript" then return t.scripts[a]
+            elseif name == "HookScript" then t.hooks[a] = b
+            elseif name == "GetObjectType" then return KINDS[t.kind] or t.kind
+            elseif name == "SetChecked" then t.checked = a and true or false
+            elseif name == "GetChecked" then return t.checked
+            elseif name == "SetEnabled" then t.enabled = a and true or false
+            elseif name == "EnableMouse" then t.mouse = a and true or false
+            elseif name == "SetFrameLevel" then t.level = a
+            elseif name == "GetFrameLevel" then return t.level
+            elseif name == "SetHeight" then t.height = a
+            elseif name == "GetHeight" then return t.height
+            elseif name == "SetSize" then t.width, t.height = a, b
+            elseif name == "SetWidth" then t.width = a
+            elseif name == "SetScale" then t.scale = a
+            elseif name == "SetPoint" then t.points = t.points or {}; t.points[#t.points + 1] = { ... }
+            elseif name == "ClearAllPoints" then t.points = {}
+            elseif name == "GetPoint" then
+                local p = t.savedPoint
+                if p then return p[1], p[2], p[3], p[4], p[5] end
+                return "CENTER", nil, "CENTER", 0, 0
+            elseif name == "SetTexture" then return true
+            elseif name == "GetStatusBarTexture" then
+                local edge = rawget(t, "edge") or W.newObject("texture", t)
+                rawset(t, "edge", edge)
+                return edge
             elseif name == "SetText" then t.text = a
             elseif name == "GetText" then return t.text
             elseif name == "SetValue" then t.value = a
+            elseif name == "GetValue" then return t.value
             elseif name == "GetWidth" then return t.width
             elseif name == "SetVerticalScroll" then t.scroll = a
             elseif name == "GetVerticalScroll" then return t.scroll
@@ -81,7 +117,7 @@ function W.boot(config, addon)
     local env = {
         type = type, pairs = pairs, ipairs = ipairs, pcall = pcall, tostring = tostring, tonumber = tonumber,
         string = string, math = math, table = table, select = select, setmetatable = setmetatable, rawget = rawget,
-        unpack = unpack or table.unpack, error = error,
+        unpack = unpack or table.unpack, error = error, next = next, rawset = rawset,
         LibStub = function() return LSM end,
         STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF",
         UIParent = newObject("uiparent"), UISpecialFrames = {},

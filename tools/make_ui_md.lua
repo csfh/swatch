@@ -12,7 +12,13 @@ local env = { string = string, math = math, setmetatable = setmetatable, rawget 
     ipairs = ipairs, tostring = tostring, tonumber = tonumber, error = error, pcall = pcall, unpack = unpack }
 env._G = env
 local ns = { registered = {} }
-for _, file in ipairs({ "UI.lua", "UIKit.lua" }) do
+-- the tokens, their helpers and the Views, in the toc's order (UI.lua, UIKit.lua, View*.lua)
+local files = {}
+for line in io.lines(src .. "Swatch.toc") do
+    local file = line:match("^([%w_]+%.lua)%s*$")
+    if file and (file == "UI.lua" or file == "UIKit.lua" or file:find("^View")) then files[#files + 1] = file end
+end
+for _, file in ipairs(files) do
     local chunk = assert(loadfile(src .. file))
     setfenv(chunk, env)
     chunk("Swatch", ns)
@@ -69,6 +75,10 @@ local function describe(name, v)
         return ("%s, alpha %s, offset %s, %s"):format(num(v.size), num(v.alpha), num(v.x), num(v.y))
     end
     if v.x and v.color then return ("%s, %s, `%s` @ %s"):format(num(v.x), num(v.y), v.color, num(v.alpha)) end
+    if v.min and v.step then
+        return ("%s to %s, step %s, \"%s\" of %s times it"):format(num(v.min), num(v.max), num(v.step), v.format,
+            num(v.factor or 1))
+    end
     return "a table"
 end
 
@@ -133,6 +143,7 @@ for _, section in ipairs(ns.uiDocs) do
     line(("- [%s](#%s)"):format(section.title, anchor))
 end
 line("- [Helpers](#helpers)")
+line("- [Views](#views)")
 line("- [Atelier](#atelier)")
 line("- [Moving an addon onto the tokens](#moving-an-addon-onto-the-tokens)")
 
@@ -158,6 +169,44 @@ line()
 line("| Helper | What it does |")
 line("|---|---|")
 for _, h in ipairs(ns.uiHelpers) do line(("| `UI.%s` | %s |"):format(h.name, h.about)) end
+
+line()
+line("## Views")
+line()
+line("Swatch.Views are the set's components: an addon hands a View data, words and callbacks, and the View draws, every")
+line("value it draws with a token above. An addon that uses them keeps only its models and controllers: it makes no frame")
+line("that shows and holds no colour, size, font or file (brassware/scripts/tests/test_mvc.lua checks Garrison for that;")
+line("tools/test_views_lint.lua checks the Views use nothing but tokens).")
+line()
+line("```lua")
+line("local Views = Swatch.Views")
+line("local stack = Views.BarStack{ owner = \"Garrison\", layout = function() return GarrisonDB.layout end }")
+line("stack:Create()                        -- at login")
+line("stack:Show({ { key = \"gate\", kind = \"timer\", label = \"Battle begins\", text = \"0:36\", fraction = 0.6 } })")
+line("```")
+line()
+line("- Options are checked: an unknown one, a missing one or one of the wrong type raises where it is written. There are")
+line("  no style options; a View takes what a thing is, never how it looks.")
+line("- A View is an object of methods, called with a colon. Its frames cannot be reached; what it shows is read through")
+line("  its own accessors (`BarStack:Rows()`, `SettingsPage:Items()`).")
+line("- Making a View makes no frame: it makes them when asked (`Create`, `Register`, `Show`).")
+line("- With an owner, a View offers its parts to Atelier on the owner's behalf, as `@<owner>/<key>`.")
+for _, view in ipairs(ns.viewDocs) do
+    line()
+    line("### Views." .. view.name)
+    line()
+    line(view.about:sub(1, 1):upper() .. view.about:sub(2) .. ".")
+    line()
+    line("| Option | Type | Needed | What it is |")
+    line("|---|---|---|---|")
+    for _, o in ipairs(view.options) do
+        line(("| `%s` | %s | %s | %s |"):format(o[1], o[2]:gsub("|", " or "), o[3] and "yes" or "no", o[4]))
+    end
+    line()
+    line("| Method | What it does |")
+    line("|---|---|")
+    for _, m in ipairs(view.methods) do line(("| `:%s%s` | %s |"):format(m.name, m.args, m.about)) end
+end
 
 line()
 line("## Atelier")

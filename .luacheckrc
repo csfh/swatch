@@ -31,6 +31,13 @@ read_globals = {
     "CreateFrame",
     "GetCursorPosition",
     "GetMinimapShape",
+    -- read by the Views (View*.lua), each only inside a function
+    "C_Minimap",
+    "Settings",
+    "MinimalSliderWithSteppersMixin",
+    "issecretvalue",
+    "issecrettable",
+    "canaccesstable",
     "GameTooltip",
     "Minimap",
     "UIParent",
