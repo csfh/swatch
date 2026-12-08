@@ -25,7 +25,10 @@ Compartment (the button by the minimap) opens that page. Lint: `luacheck .`; the
 Put `src/` in the game's `Interface/AddOns/` folder under the name `Swatch` (the font paths name that folder), then
 restart the game: the client only sees new files at a restart, not on `/reload`.
 
-## Licence
+## License
 
-Code: MIT (see `LICENSE`). Fonts: SIL Open Font License 1.1 (`src/Media/Fonts/OFL-*.txt`). Bundled libraries:
-see `src/Libs/NOTICE.txt`.
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Christoffer Hallas.
+
+If you send a pull request or other contribution, you agree to the [CLA](CLA.md).
+
+Fonts: SIL Open Font License 1.1 (`src/Media/Fonts/OFL-*.txt`). Bundled libraries: see `src/Libs/NOTICE.txt`.
