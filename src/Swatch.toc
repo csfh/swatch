@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Swatch
+## Notes: Registers Fira Sans and Fira Mono, regular and bold, with LibSharedMedia-3.0.
+## Version: 1.1.0
+## IconTexture: Interface\AddOns\Swatch\Media\Swatch
+## AddonCompartmentFunc: Swatch_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Swatch_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Swatch_OnAddonCompartmentLeave
+## X-Embeds: LibStub, CallbackHandler-1.0, LibSharedMedia-3.0
+## X-License: Code MIT; fonts SIL OFL 1.1
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibSharedMedia-3.0\lib.xml
+
+Swatch.lua
+Page.lua
